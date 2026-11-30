@@ -18,6 +18,9 @@ The main benefits are:
   * Abstract most of Linux shell scripting and Sushi JSON writing away.
   * Easily switch between different setups. 
   * Extend Elk Pi MIDI features (transport, automatic reconnections, scripting).
+  
+## Demo and concept
+[A ~4mn video presentation for this project is available on Youtube](https://www.youtube.com/watch?v=twRyLEqS70Y) (please note that it shows the old legacy prototype UI).
 
 
 ## Architecture
