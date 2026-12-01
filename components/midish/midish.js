@@ -9,13 +9,7 @@ const {Component} = require("engine/component");
 
 const {MidishController} = require("./controller/controller.js")
 
-const {
-	ComponentError,
-	ComponentUnexpectedlyTerminatedError,
-	ComponentNotProperlyClosedError,
-	ComponentInvalidError,
-	ComponentNotFoundError
-} = require("engine/component/errors");
+const {ComponentNotProperlyClosedError} = require("engine/component/errors");
 
 
 const session_filename = "midish_session.msh";
@@ -80,14 +74,12 @@ class Midish extends Component{
 		this.state = RessourceState.LOADING;
 		this.has_session = await this.hasSession();
 		
-	
 		// spawn alsa bridge to have a stable port
 		this.bridge_instance = spawn( Midish.bridge_bin);
 		
 		this.bridge_instance.on("error", ()=>{
 			this.state = RessourceState.ERROR;
 		})
-		
 		
 		// spawn midish process with  its protocol implementation wrapper
 		try{
@@ -118,7 +110,6 @@ class Midish extends Component{
 		let controllerError;
 		
 		let timeout;
-		
 		
 		if (this.bridge_instance && this.bridge_instance.exitCode === null && !this.bridge_instance.killed) {
 
