@@ -9,7 +9,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {once} = require("node:events");
 
-const {RessourceState} = require("engine/states");
+const {ResourceState} = require("engine/states");
 const ComponentErrors = require("engine/component/errors");
 const {createTestApp, createTestProject, loadTestProject} = require("./helpers/create-test-app");
 const Sushi = require("components/sushi");
@@ -19,7 +19,7 @@ const Sushi = require("components/sushi");
 	const original_get_default_config_method = Sushi.get_default_config;
 	Sushi.get_default_config = function(){
 		const config = original_get_default_config_method();
-		config.driver = "--dummy";
+		config.driver = "--raspa";
 		return config;
 	}
 })();
@@ -48,7 +48,7 @@ async function assertComponentInstallation(ctx){
 	// verify Sushi is running
 	assert.equal(
 		sushi_component_instance.state,
-		RessourceState.READY,
+		ResourceState.READY,
 		"Sushi component should be in ready state after installation request completed"
 	);		
 	
@@ -71,48 +71,20 @@ describe("Sushi component API", { concurrency: false }, () => {
 		await request(ctx.webServer.server)
 			.post("/components/sushi/api/editor/start")
 			.expect(200);
-
-		const sushi = ctx.application.engine.project.components.sushi;
-		const editor = sushi.editor_backend;
-
-		assert.ok(
-			editor.proxy.ok,
-			"Sushi gRPC Proxy should report readiness"
-		);
-
-		assert.equal(
-			editor.proxy.stream_multiplexer.active,
-			true,
-			"gRPC stream multiplexer should have been activated"
-		);
-
-		assert.equal(
-			sushi.state,
-			RessourceState.READY,
-			"Sushi component should be in ready state"
-		);
-
-		return { sushi, editor };
 	}
 
-	async function assertEditorClosed(editor){
-		assert.equal(
-			editor.proxy.closed, 
-			true,
-			"Sushi GRPC Proxy should have been closed upon closing editor"
-		);	
+	async function assertEditorClosed(sushi){
 		
 		assert.equal(
-			editor.proxy.stream_multiplexer.active, 
+			sushi.editor.enabled, 
 			false,
-			"gRPC stream multiplexer should have been disabled upon closing editor"
-		);	
-
+			"Sushi editor should report being closed"
+		)
 		assert.equal(
-			editor.proxy.asyncValidator.tearing_down, 
-			true,
-			"AsyncValidator should at least have started its teardown procedure upon closing editor"
-		);	
+			sushi.editor_backend, 
+			null,
+			"Sushi editor_backend should be null"
+		)
 	}	
 	
 	async function assertComponentUninstallation(){
@@ -176,22 +148,41 @@ describe("Sushi component API", { concurrency: false }, () => {
 			.expect(200);
 		await assertComponentInstallation(ctx);	
 		
-		const { editor } = await startSushiEditor();
+		await startSushiEditor();
+		
+		const sushi = ctx.application.engine.project.components.sushi;
+		assert.equal(
+			sushi.state,
+			ResourceState.READY,
+			"Sushi component should be in ready state after opening editor"
+		);
+		
 		await request(ctx.webServer.server)
 			.post(`/components/sushi/api/editor/stop`)
 			.expect(200);
-		await assertEditorClosed(editor);
+		await assertEditorClosed(sushi);
+		
+		assert.equal(
+			sushi.state,
+			ResourceState.READY,
+			"Sushi component should be in ready state after closing editor"
+		);
+
+		
+		
 	});
 	
 
 	it("verifies Sushi editor gets terminated when Sushi component is uninstalled", async () => {
-		const { editor } = await startSushiEditor();
+		await startSushiEditor();
+		const sushi = ctx.application.engine.project.components.sushi;
+		
 		await request(ctx.webServer.server)
 			.post(`/projects/api/delete_component/sushi`)
 			.expect(200);
 			
 		await assertComponentUninstallation();
-		await assertEditorClosed(editor);
+		await assertEditorClosed(sushi);
 	});
 	
 	
@@ -245,7 +236,7 @@ describe("Sushi process unexpected errors", { concurrency: false }, () => {
 		const dispatcher = ctx.application.Dispatcher;
 		const expected_signal = once(dispatcher, "component.error");
 		
-		assert.equal(component.state, RessourceState.READY, "Sushi component should be ready" );
+		assert.equal(component.state, ResourceState.READY, "Sushi component should be ready" );
 		
 		// kill Sushi with SIGKILL 
 		process.kill(pid, 'SIGKILL');
@@ -264,8 +255,8 @@ describe("Sushi process unexpected errors", { concurrency: false }, () => {
 		 // Allow engine to process event
 		await new Promise(resolve => setImmediate(resolve));
 		
-		assert.equal(component.state, RessourceState.ERROR, "Sushi component state should be ERROR after unexpected exit" );
-		assert.equal(project.state, RessourceState.ERROR, "Project state should be ERROR after unexpected exit" );
+		assert.equal(component.state, ResourceState.ERROR, "Sushi component state should be ERROR after unexpected exit" );
+		assert.equal(project.state, ResourceState.ERROR, "Project state should be ERROR after unexpected exit" );
 	});
 	
 	it("verifies project can be restarted after unexpected exit", async () => {

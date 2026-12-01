@@ -310,7 +310,9 @@ class Sushi extends ComponentProcess{
 	
 	async close(){
 		try{
-			this.editor_backend?.close();
+			if(this.editor_backend){
+				this.close_editor();
+			}
 		}
 		finally{
 			await super.close();
