@@ -3,13 +3,15 @@ const {spawn, exec} = require("node:child_process");
 const fs = require("node:fs/promises");
 const {isDeepStrictEqual} = require("node:util");
 const Dispatcher = require("engine/dispatcher");
-const {RessourceState} = require("engine/states");
+const {ResourceState} = require("engine/states");
 const {ComponentProcess} = require("engine/component/process");
+const {once} = require("node:events")
 
 const {DataSection} = require("engine/data_section");
 
 class MidiConnectionsError { constructor(message){ this.message = message } }
 
+const {ComponentNotProperlyClosedError} = require("engine/component/errors");
 
 const dispatch_path = "component.midico";
 
@@ -45,7 +47,7 @@ class MidiConnections extends ComponentProcess{
 	
 	initialize(){
 	
-		this.state = RessourceState.LOADING;
+		this.state = ResourceState.LOADING;
 		
 		const spawn_args = [];
 		this.instance = spawn( MidiConnections.bin,spawn_args, {env : this.env} );
@@ -70,8 +72,44 @@ class MidiConnections extends ComponentProcess{
 			
 		});
 		
+	}
 
+	async close(){
+		
+		this.state = ResourceState.CLOSING;
+	
+		// Disconnect managed connections
+		const rules_to_close = this.rulesData.rules.filter( rule => rule.passed );
+		for(let rule of rules_to_close){
+			try{
+				if( !rule.passed ) continue;
+				await this.disconnectPorts(rule.wanted_sender, rule.wanted_receiver);
+			}
+			catch(e){
+				console.log(e)
+			}
 			
+		}
+
+		// kill child process
+		try{
+			if (this.instance && this.instance.exitCode === null && !this.instance.killed) {
+				const close_promise = once(this.instance, "close");
+				this.instance.kill();
+				await close_promise;
+			}
+		}
+		catch(err){
+			this.state = ResourceState.ERROR;
+			throw new ComponentNotProperlyClosedError( `Could not kill process spawned by component ${this.name} (danger)`, {cause: err} );
+		}
+		finally{
+			this.instance = null;
+		}
+	
+		
+		
+		this.state = ResourceState.CLOSED;
 	}
 
 
@@ -164,6 +202,8 @@ class MidiConnections extends ComponentProcess{
 		this.graphData.increaseRevision();
 		this.graphData.notifyChange();
 
+		if(this.state === ResourceState.CLOSING) return;
+
 		this.execRules();
 	}
 	
@@ -235,7 +275,7 @@ class MidiConnections extends ComponentProcess{
 	disconnectPorts(sender_port,receiver_port){
 		return new Promise( (resolve,reject)=>{
 			exec(`aconnect -d ${sender_port.toAddr()} ${receiver_port.toAddr()}`, (err, stdout, stderr)=>{
-				
+				console.log(`aconnect -d ${sender_port.toAddr()} ${receiver_port.toAddr()}`)
 				if(err){
 					let err2 = new MidiConnectionsError(`Cannot disconnect [${sender_port.toAddr()} ${receiver_port.toAddr()}]` )
 					err2.cause = err;
@@ -314,13 +354,13 @@ class MidiConnections extends ComponentProcess{
 		
 		// do not change state if currently closing 
 		// we need to keep the closing state so intance exit will not throw
-		if( this.state === RessourceState.CLOSING ) return;
+		if( this.state === ResourceState.CLOSING ) return;
 		
 		if( this.all_rules_ok ){
-			this.state = RessourceState.READY;
+			this.state = ResourceState.READY;
 		} 
 		else{
-			this.state = RessourceState.ERROR;
+			this.state = ResourceState.ERROR;
 		}
 		
 	}
