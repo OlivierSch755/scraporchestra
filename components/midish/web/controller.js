@@ -2,7 +2,7 @@ const express = require("express");
 const path = require ("node:path");
 const multer = require ("multer");
 const {ComponentWebController} = require("web/component_controller_class");
-
+const { ComponentGenericError } = require("engine/component/errors");
 
 const public_path = path.resolve( __dirname, "public" )
 const editor_public_path = path.resolve( __dirname, "..", "editor", "public" )
@@ -79,16 +79,17 @@ class MidishController extends ComponentWebController {
 		// });
 		
 		
-		router.post("/api/transport/loop/:loop_mode_str", async (req, res) => {
-			
-			const {loop_mode_str} = req.params
-			const loop_mode = ( loop_mode_str === "1" );
-			
-			await this.instance.controller?.toogleLoop(loop_mode );
+		router.post("/api/transport/loop/set/:start/:end", async (req, res) => {
+			const {start, end} = req.params
+			await this.instance.controller.transportController.loopSection( start, end );
+			res.sendStatus(200);
+		});
+					
+		router.post("/api/transport/loop/disable", async (req, res) => {
+			await this.instance.controller.transportController.disableLoop();
 			res.sendStatus(200);
 		});
 			
-		
 		router.post("/api/mute/:track_name/:mute_state_str", async (req, res) => {
 			
 			const {mute_state_str, track_name} = req.params
@@ -187,7 +188,7 @@ class MidishController extends ComponentWebController {
 				) {
 					cb(null, true);
 				} else {
-					cb(new Error("Invalid file type"));
+					cb(new ComponentGenericError("FAILED", "Invalid file type"));
 				}
 			}
 		});

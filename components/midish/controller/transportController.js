@@ -1,4 +1,5 @@
 const {MidishSubController} = require("./subController.js");
+const { ComponentGenericError } = require("engine/component/errors");
 
 class MidishPosition{
 	constructor(){
@@ -12,7 +13,7 @@ const MODES = MidishSubController.MODES;
 
 function assertValidMeasureValue(measure){
 	if(measure < 0  || Number.isSafeInteger(measure) === false ){
-		throw new Error("Invalid measure: "+ measure);
+		throw new ComponentGenericError("INVALID_ARGUMENT", "Invalid measure: " + measure);
 	}
 }
 
@@ -37,18 +38,34 @@ class TransportController extends MidishSubController{
 	
 	async loopSection( start, end ){
 		
+		start = Number(start);
+		end = Number(end);
+		
 		return this.enqueueOperation( async () => { 
-		
 			if( this.mode > MidishSubController.MODES.IDLE ){
-				throw new Error("Cannot change loop mode while playing");
+				throw new ComponentGenericError("BUSY", "Cannot change loop mode while playing");
 			}
-		
 			const length = end - start;
-		
 			await this.sendCheckedCommand(`g ${start}`); 
 			await this.sendCheckedCommand(`sel ${length}`); 
 			await this.sendCheckedCommand(`loop`); 
 			
+			this.transportData.loop = {start,end};
+			this.transportData.increaseRevision();
+			this.transportData.notifyChange();
+		});
+	}
+	
+	async disableLoop(){
+		return this.enqueueOperation( async () => { 
+			if( this.mode > MidishSubController.MODES.IDLE ){
+				throw new ComponentGenericError("BUSY", "Cannot change loop mode while playing");
+			}
+			await this.sendCheckedCommand(`noloop`); 
+			
+			this.transportData.loop = null;
+			this.transportData.increaseRevision();
+			this.transportData.notifyChange();
 		});
 	}
 	
@@ -61,8 +78,9 @@ class TransportController extends MidishSubController{
 		
 	async #switchPlayingMode( mode, track_name ){
 		
+		// this can happen outside enqueueOperation scope, because it does not depend of current state (this input will be invalid at any time)
 		if(MODES[mode] === undefined){
-			throw new Error("unknow playing mode: ", mode);
+			throw new ComponentGenericError("INVALID_ARGUMENT", "Unknow playing mode: " + mode);
 		}
 		
 		return this.enqueueOperation( async () => { 
@@ -116,7 +134,6 @@ class TransportController extends MidishSubController{
 		return this.#userSwitchPlayingMode(MODES.IDLE);
 	}
 	
-			
 	async seek(measure){
 		assertValidMeasureValue(measure);
 		return this.enqueueOperation( async () => { 
@@ -129,7 +146,7 @@ class TransportController extends MidishSubController{
 		factor = Number(factor);
 		
 		if(factor < 50 || factor > 200 || !Number.isSafeInteger(factor) ){
-			throw new Error( "Invalid tempo factor, must be >= 50 and <= 200" )
+			throw new ComponentGenericError("INVALID_ARGUMENT", "Invalid tempo factor, must be >= 50 and <= 200");
 		}
 		
 		return this.enqueueOperation( async () => { 
@@ -195,4 +212,14 @@ class TransportController extends MidishSubController{
 
 }
 
-module.exports = {TransportController, MidishPosition}
+function validateLoopParameters(start, end){
+	if( ! Number.isSafeInteger(start) ) throw new TypeError(`Loop start must be an integer`);
+	if( ! Number.isSafeInteger(end) ) throw new TypeError(`Loop end must be an integer`);
+
+	if(start > end){
+		throw new TypeError("Loop start position must be a point in time before loop end position");
+	}
+}
+
+
+module.exports = {TransportController, MidishPosition, validateLoopParameters}

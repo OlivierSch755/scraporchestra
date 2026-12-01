@@ -4,7 +4,7 @@ import * as MidishHttp from '@/lib/midish.js';
 import { useEngineStore }  from "@/services/engine";
 import Modes from 'midish/playing_modes_json';
 
-import { MidishSeek, MidishTempoFactor, MidishArmRecordingMode } from "@/components/sc_components/midishTransportDialogs";
+import { MidishSeek, MidishTempoFactor, MidishArmRecordingMode, MidishLoopSection } from "@/components/sc_components/midishTransportDialogs";
 
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Button } from "@/components/ui/button"
@@ -176,6 +176,7 @@ export function MidishTransport(){
 			
 				<div className="flex gap-2 justify-between md:justify-start">
 					<MidishSeek className="w-20 grow" />
+					<MidishLoopSection className="w-15 grow" / >
 					<MidishTransportControls className="shrink-0" transport={transport} />
 				</div>
 				

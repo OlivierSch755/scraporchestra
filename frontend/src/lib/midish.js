@@ -1,4 +1,5 @@
 const endpoint = "/components/midish/api/"
+import {validateLoopParameters} from 'midish/transportController';
 
 /*
 	------------ Transport Requests ------------
@@ -79,6 +80,37 @@ export async function tempo_set_factor(tempo_factor) {
 	if (!response.ok) {
 		throw new Error(
 			await response.text() || 'Could not set tempo factor'
+		);
+	}
+	
+};
+
+export async function transport_loop(start, end) {
+	
+	validateLoopParameters(start, end )
+
+	const response = await fetch(
+		endpoint + `transport/loop/set/${Number(start)}/${Number(end)}`  ,
+		{method: 'POST'}
+	);
+	
+	if (!response.ok) {
+		throw new Error(
+			await response.text() || 'Could not set loop mode'
+		);
+	}
+	
+};
+export async function transport_loop_clear() {
+	
+	const response = await fetch(
+		endpoint + `transport/loop/disable`  ,
+		{method: 'POST'}
+	);
+	
+	if (!response.ok) {
+		throw new Error(
+			await response.text() || 'Could not clear loop mode'
 		);
 	}
 	

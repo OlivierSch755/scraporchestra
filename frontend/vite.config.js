@@ -5,13 +5,16 @@ import path from 'node:path';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-
+  optimizeDeps: {
+    include: ['midish/transportController'],
+    needsInterop: ['midish/transportController'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
-
+ 
   server: {
     proxy: {
       '/projects': {

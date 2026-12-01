@@ -1,6 +1,6 @@
 {
   "name": "midish",
-  "version": "0.1.0",
+  "version": "0.0.8",
   "description": "",
   "license": "MIT",
   "author": "Olivier Schwach",
@@ -8,6 +8,7 @@
   "main": "midish.js",
   "private": true,
   "exports": {
-	"./playing_modes_json" : "./controller/modes.json"
+	"./playing_modes_json" : "./controller/modes.json",
+	"./transportController" : "./controller/transportController.js"
   }
 }
