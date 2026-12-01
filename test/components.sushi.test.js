@@ -14,7 +14,9 @@ const ComponentErrors = require("engine/component/errors");
 const {createTestApp, createTestProject, loadTestProject} = require("./helpers/create-test-app");
 const Sushi = require("components/sushi");
 
-// Do a small override on the Sushi class so default config will use DUMMY driver instead of RASPA
+// Override on Sushi wrapper class to change driver if needed
+// Currently having trouble with dummy driver hanging when testing editor functions
+// so we are back to using raspa until we figure out the issue
 ;(()=>{
 	const original_get_default_config_method = Sushi.get_default_config;
 	Sushi.get_default_config = function(){
