@@ -1,5 +1,6 @@
 const endpoint = "/components/midish/api/"
-import {validateLoopParameters} from 'midish/transportController';
+import {validateLoopParameters} from 'midish/validate_loop_parameters';
+
 
 /*
 	------------ Transport Requests ------------

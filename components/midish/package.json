@@ -9,6 +9,6 @@
   "private": true,
   "exports": {
 	"./playing_modes_json" : "./controller/modes.json",
-	"./transportController" : "./controller/transportController.js"
+	"./validate_loop_parameters" : "./controller/lib/validateLoopParameters.js"
   }
 }

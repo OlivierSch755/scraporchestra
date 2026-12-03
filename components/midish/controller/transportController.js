@@ -1,6 +1,6 @@
 const {MidishSubController} = require("./subController.js");
 const { ComponentGenericError } = require("engine/component/errors");
-
+const { validateLoopParameters } = require("./lib/validateLoopParameters.js");
 class MidishPosition{
 	constructor(){
 		this.measure = 0;
@@ -18,7 +18,6 @@ function assertValidMeasureValue(measure){
 }
 
 class TransportController extends MidishSubController{
-	
 	
 	#onPositionEvent;
 	
@@ -40,6 +39,13 @@ class TransportController extends MidishSubController{
 		
 		start = Number(start);
 		end = Number(end);
+		
+		try{
+			validateLoopParameters(start,  end);
+		}
+		catch(err){
+			throw new ComponentGenericError("INVALID_ARGUMENT", "Invalid loop parameters");
+		}
 		
 		return this.enqueueOperation( async () => { 
 			if( this.mode > MidishSubController.MODES.IDLE ){
@@ -212,14 +218,4 @@ class TransportController extends MidishSubController{
 
 }
 
-function validateLoopParameters(start, end){
-	if( ! Number.isSafeInteger(start) ) throw new TypeError(`Loop start must be an integer`);
-	if( ! Number.isSafeInteger(end) ) throw new TypeError(`Loop end must be an integer`);
-
-	if(start > end){
-		throw new TypeError("Loop start position must be a point in time before loop end position");
-	}
-}
-
-
-module.exports = {TransportController, MidishPosition, validateLoopParameters}
+module.exports = {TransportController, MidishPosition}

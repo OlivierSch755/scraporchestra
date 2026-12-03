@@ -6,8 +6,8 @@ import path from 'node:path';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
-    include: ['midish/transportController'],
-    needsInterop: ['midish/transportController'],
+    include: ['midish/validate_loop_parameters'],
+    needsInterop: ['midish/validate_loop_parameters'],
   },
   resolve: {
     alias: {
