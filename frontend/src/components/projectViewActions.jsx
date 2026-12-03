@@ -57,8 +57,8 @@ export function ProjectActionsModal({className, project}){
 					<h3 className="border-b">Manage components</h3>
 						
 					<div className="grid grid-cols-[2fr_1fr] gap-2 items-center">
+					
 						<div><strong>DSP</strong> <i>Sushi</i></div>
-						
 						{!installed_components.sushi 
 							&& 
 							<Button onClick={ e=>{installComponent("sushi")} }>Install</Button>
@@ -80,6 +80,14 @@ export function ProjectActionsModal({className, project}){
 							<Button onClick={ e=>{installComponent("midi_connections")} }>Install</Button>
 							|| 
 							<Button variant="destructive" onClick={ e=>{removeComponent("midi_connections")} }>Remove</Button>
+						}
+						
+						<div><strong>Playground</strong></div>
+						{!installed_components.web_playground 
+							&& 
+							<Button onClick={ e=>{installComponent("web_playground")} }>Install</Button>
+							|| 
+							<Button variant="destructive" onClick={ e=>{removeComponent("web_playground")} }>Remove</Button>
 						}
 						
 						<div><strong>Pure Data</strong></div>

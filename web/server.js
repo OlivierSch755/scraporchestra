@@ -7,9 +7,12 @@ const { WebSocketServer, WebSocket } = require("ws");
 const engine_controller = require( "./controllers/engine.js" );
 const project_controller = require( "./controllers/project.js" );
 const components_controller = require( "./controllers/components.js" );
-const front_libs_controller = require( "./controllers/front_libs.js" );
+
+const { WsClientMessage } = require("./ws_client_msg.js");
+
 
 const {ScrapOrchestraError} = require("../lib/errors.js");
+
 
 const options_template = {
 	log_requests : true,
@@ -34,7 +37,7 @@ async function startWebAppServer( application, options = options_template ){
 		wss.on('connection', function connection(ws, req) {
 			const url = new URL(req.url, "ws://base.url");
 			const { pathname } = url;
-			// Attach original path to ws instace, so components can use them by path.
+			
 			ws.context = {pathname}
 			if(options.log_ws_connections){ 
 				ws.once("close", ()=>console.log("ws disconnected") );
@@ -49,6 +52,19 @@ async function startWebAppServer( application, options = options_template ){
 				});
 			}
 			
+			ws.on('message', (rawMessage, isBinary) => {
+				if (isBinary) return;
+				try {
+					const message = WsClientMessage.fromJsonString(rawMessage)
+					if(!message) return;
+					wss.emit('client-message-' + message.target, {
+						message,
+						client : ws 
+					});
+				} catch (err) {
+					console.warn("Error happened while handling client WS message", err);
+				}
+			});
 			
 		});
 		
@@ -74,11 +90,8 @@ async function startWebAppServer( application, options = options_template ){
 		const components_ctrler = await components_controller( application, wss );
 		app.use( '/components', components_ctrler );
 
-		app.use( '/js/lib', front_libs_controller() );
-		
 		app.use( express.static(__dirname + '/public') );		
 		
-
 		// Express error handler
 		app.use((err, req, res, next) => {
 			if (res.headersSent) {

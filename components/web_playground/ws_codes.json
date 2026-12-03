@@ -1,0 +1,6 @@
+{
+	"NOTE_ON" : 1,
+	"NOTE_OFF" : 2,
+	"ALL_NOTES_OFF" : 3,
+	"OSC" : 4
+}

@@ -9,6 +9,7 @@ import * as Project from '@/lib/project.js';
 import { MidishWidget } from "./sc_components/midish.jsx";
 import { SushiWidget } from "./sc_components/sushi.jsx";
 import { MidiConnectionsWidget } from "./sc_components/midi-connections.jsx";
+import { WebPlaygroundWidget } from "./sc_components/playground/playground.jsx";
 import { useEngineStore }  from "@/services/engine";
 
 import { ProjectActionsModal }  from "./projectViewActions.jsx";
@@ -69,6 +70,13 @@ export function ProjectView(){
             config: project.config.components.midi_connections,
             component: project.components.midi_connections,
             Widget: MidiConnectionsWidget,
+        },
+        {
+            id: 'web_playground',
+            name: 'Playground',
+            config: project.config.components.web_playground,
+            component: project.components.web_playground,
+            Widget: WebPlaygroundWidget,
         },
     ].filter(({ config }) => config);
 

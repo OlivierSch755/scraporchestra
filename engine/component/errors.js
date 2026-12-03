@@ -54,7 +54,14 @@ class ComponentUnknownError extends ScrapOrchestraError {
     }
 }
 
+class ComponentGenericError extends ScrapOrchestraError {
+    constructor(code, message = "Component error", options) {
+        super("FAILED", message, options);
+    }
+}
+
 module.exports = {
+	ComponentGenericError,
 	ComponentUnknownError,
 	ComponentUnexpectedlyTerminatedError,
 	ComponentNotProperlyClosedError,

@@ -160,7 +160,7 @@ function ScModal({header, description, children, footer, open, setOpen, onOpenCh
 		<Dialog open={open} onOpenChange={onOpenChange} >
 			<DialogContent className="sm:max-w-3xl bg-sidebar px-4" initialFocus={titleRef}>
 			
-				<DialogHeader>
+				<DialogHeader className="max-w-[calc(100%-3rem)] break-words">
 					<DialogTitle tabIndex={-1} ref={titleRef}>{header}</DialogTitle>
 				</DialogHeader>
 				
@@ -172,7 +172,7 @@ function ScModal({header, description, children, footer, open, setOpen, onOpenCh
 				
 				
 				<div className="relative -mx-3 overflow-hidden">
-					<div className="absolute w-full h-full p-5 top-0 left-0  bg-sidebar-ring" />
+					<div className="absolute w-full h-full p-5 top-0 left-0 bg-sidebar-ring" />
 					<div className="no-scrollbar max-h-[50dvh] overflow-y-auto p-2 scroll-fade bg-background">
 						{children}
 					</div>
