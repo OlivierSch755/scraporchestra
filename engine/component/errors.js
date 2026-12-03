@@ -55,8 +55,8 @@ class ComponentUnknownError extends ScrapOrchestraError {
 }
 
 class ComponentGenericError extends ScrapOrchestraError {
-    constructor(code, message = "Component error", options) {
-        super("FAILED", message, options);
+    constructor(code = "FAILED", message = "Component error", options) {
+        super(code, message, options);
     }
 }
 
