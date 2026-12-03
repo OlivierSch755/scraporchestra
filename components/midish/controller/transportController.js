@@ -48,7 +48,7 @@ class TransportController extends MidishSubController{
 		}
 		
 		return this.enqueueOperation( async () => { 
-			if( this.mode > MidishSubController.MODES.IDLE ){
+			if( this.transportData.mode > MODES.IDLE ){
 				throw new ComponentGenericError("BUSY", "Cannot change loop mode while playing");
 			}
 			const length = end - start;
@@ -64,7 +64,7 @@ class TransportController extends MidishSubController{
 	
 	async disableLoop(){
 		return this.enqueueOperation( async () => { 
-			if( this.mode > MidishSubController.MODES.IDLE ){
+			if( this.transportData.mode > MODES.IDLE ){
 				throw new ComponentGenericError("BUSY", "Cannot change loop mode while playing");
 			}
 			await this.sendCheckedCommand(`noloop`); 
@@ -83,7 +83,6 @@ class TransportController extends MidishSubController{
 	}
 		
 	async #switchPlayingMode( mode, track_name ){
-		
 		// this can happen outside enqueueOperation scope, because it does not depend of current state (this input will be invalid at any time)
 		if(MODES[mode] === undefined){
 			throw new ComponentGenericError("INVALID_ARGUMENT", "Unknow playing mode: " + mode);
@@ -144,6 +143,15 @@ class TransportController extends MidishSubController{
 		assertValidMeasureValue(measure);
 		return this.enqueueOperation( async () => { 
 			await this.sendCheckedCommand(`g ${measure}`); 
+			// changing position will also alter move loop start and end points
+			if(this.transportData.loop){
+				const {start,end} = this.transportData.loop;
+				const delta = end - start;
+				this.transportData.loop = { start:measure, end:measure+delta };
+				this.transportData.increaseRevision();
+				this.transportData.notifyChange();
+			}
+			
 		});
 	}
 	
